@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { formatINR } from "@/domain/money";
 import { cart, cartCount, cartSubtotal, openCartDrawer, useCart } from "@/lib/cart";
@@ -13,6 +14,8 @@ export function CartDrawer({ pricing }: { pricing: PricingInfo }) {
   const items = useCart();
   const subtotal = cartSubtotal(items);
   const count = cartCount(items);
+  const pathname = usePathname();
+  const showBar = count > 0 && pathname !== "/checkout";
 
   useEffect(() => {
     const open = () => ref.current?.showModal();
@@ -101,7 +104,8 @@ export function CartDrawer({ pricing }: { pricing: PricingInfo }) {
         </div>
       </dialog>
 
-      {count > 0 && (
+      {showBar && <div aria-hidden className="h-20 sm:hidden" />}
+      {showBar && (
         <div className="fixed inset-x-0 bottom-0 z-30 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:hidden">
           <button
             type="button"

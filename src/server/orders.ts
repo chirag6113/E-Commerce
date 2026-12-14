@@ -319,15 +319,8 @@ export type CustomerOrderView = Pick<
   events: { type: string; createdAt: Date }[];
 };
 
-export async function findOrderForCustomer(orderNumber: string, phone: string): Promise<CustomerOrderView | null> {
-  const parsedPhone = phoneSchema.safeParse(phone);
-  if (!parsedPhone.success) return null;
+async function toCustomerView(order: Order): Promise<CustomerOrderView> {
   const db = getDb();
-  const [order] = await db
-    .select()
-    .from(orders)
-    .where(and(eq(orders.orderNumber, orderNumber.trim().toUpperCase()), eq(orders.phone, parsedPhone.data)));
-  if (!order) return null;
   const [items, events] = await Promise.all([
     db.select().from(orderItems).where(eq(orderItems.orderId, order.id)),
     db.select().from(orderEvents).where(eq(orderEvents.orderId, order.id)).orderBy(asc(orderEvents.createdAt)),
@@ -356,6 +349,21 @@ export async function findOrderForCustomer(orderNumber: string, phone: string): 
   };
 }
 
+export async function findOrderForCustomer(orderNumber: string, phone: string): Promise<CustomerOrderView | null> {
+  const parsedPhone = phoneSchema.safeParse(phone);
+  if (!parsedPhone.success) return null;
+  const [order] = await getDb()
+    .select()
+    .from(orders)
+    .where(and(eq(orders.orderNumber, orderNumber.trim().toUpperCase()), eq(orders.phone, parsedPhone.data)));
+  return order ? toCustomerView(order) : null;
+}
+
+/** For the order page, after the caller has verified the signed order link. */
+export async function getCustomerOrderView(orderNumber: string): Promise<CustomerOrderView | null> {
+  const [order] = await getDb().select().from(orders).where(eq(orders.orderNumber, orderNumber));
+  return order ? toCustomerView(order) : null;
+}
 
 export async function findOrderByRazorpayId(razorpayOrderId: string): Promise<Order | null> {
   const [order] = await getDb().select().from(orders).where(eq(orders.razorpayOrderId, razorpayOrderId));
