@@ -135,3 +135,13 @@ describe("validation", () => {
     expect(r.data?.customerName).toBe("Asha Patel");
   });
 });
+
+import { landmarkPhrase } from "@/domain/address";
+describe("landmarkPhrase", () => {
+  it("adds 'Near' only when the customer didn't", () => {
+    expect(landmarkPhrase("Gotri lake")).toBe("Near Gotri lake");
+    expect(landmarkPhrase("near Gotri lake")).toBe("near Gotri lake");
+    expect(landmarkPhrase("Opp. SBI bank")).toBe("Opp. SBI bank");
+    expect(landmarkPhrase("  ")).toBe("");
+  });
+});

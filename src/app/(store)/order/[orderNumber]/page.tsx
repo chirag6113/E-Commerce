@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { landmarkPhrase } from "@/domain/address";
 import { formatINR } from "@/domain/money";
 import { PAYMENT_STATUS_LABEL } from "@/domain/order-status";
 import { getEnv } from "@/lib/env";
@@ -175,7 +176,7 @@ function OrderView({ order: o }: { order: CustomerOrderView }) {
           {o.landmark && (
             <>
               <br />
-              Near {o.landmark}
+              {landmarkPhrase(o.landmark)}
             </>
           )}
           <br />
