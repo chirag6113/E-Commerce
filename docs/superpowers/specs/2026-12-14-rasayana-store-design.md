@@ -199,9 +199,14 @@ purchase.
 - Vadodara only; courier delivery, booked manually.
 - 200 ml bottles, 7 flavours at the MRPs above.
 - Payments: COD, UPI, online gateway.
+- Minimum order ₹299; delivery fee ₹40; free delivery at ₹499 and above
+  (subtotal before delivery). Stored as admin-editable settings.
 
-## 10. Open questions for the owner
-See §11 — answered items are folded in once received.
+## 10. Open items (do not block the build)
+- Product photos and logo: temporary images, clearly marked, until supplied.
+  Launch blocker.
+- FSSAI licence number: footer shows it from settings. Launch blocker.
+- Vadodara pincode list: seeded, owner to confirm.
 
 ## 11. Builder's calls (owner may override)
 - Razorpay as gateway; Next.js + Postgres + Prisma stack.
@@ -209,3 +214,6 @@ See §11 — answered items are folded in once received.
 - Unpaid online orders expire after 30 minutes and release stock.
 - "WhatsApp customer" link instead of paid notification APIs.
 - Max 24 bottles per flavour per order (abuse guard).
+- COD = customer pays the delivery person by cash or UPI; admin marks
+  "COD collected" and settles with the courier outside the system. A COD
+  on/off switch in settings turns COD off if the courier can't collect.
