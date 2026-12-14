@@ -356,3 +356,8 @@ export async function findOrderForCustomer(orderNumber: string, phone: string): 
   };
 }
 
+
+export async function findOrderByRazorpayId(razorpayOrderId: string): Promise<Order | null> {
+  const [order] = await getDb().select().from(orders).where(eq(orders.razorpayOrderId, razorpayOrderId));
+  return order ?? null;
+}
