@@ -6,6 +6,7 @@ export default async function globalSetup() {
   const { getDb, closeDb } = await import("../../src/db/client");
   const { runMigrations } = await import("../../src/db/migrate");
   const { seed } = await import("../../src/db/seed");
+  if (!process.env.DATABASE_URL?.includes("_e2e")) throw new Error("Refusing to reset a non-e2e database");
   const db = getDb();
   await runMigrations(db);
   await db.execute(sql`TRUNCATE order_events, order_items, orders, products, product_images, serviceable_pincodes, settings RESTART IDENTITY CASCADE`);
