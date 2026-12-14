@@ -35,9 +35,9 @@
 
 @utility display-wide {
   font-family: var(--font-display);
-  font-stretch: 125%;
-  font-variation-settings: "wdth" 125;
-  letter-spacing: -0.02em;
+  font-stretch: 112%;
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.025em;
 }
 
 @utility tabular {
@@ -92,6 +92,19 @@ dialog.drawer[open]::backdrop {
 }
 .shelf-bottle {
   animation: shelf-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes fruit-in {
+  from {
+    transform: scale(0.6) rotate(-40deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.shelf-fruit {
+  animation: fruit-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
