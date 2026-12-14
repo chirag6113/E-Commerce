@@ -41,6 +41,7 @@ yarn-error.log*
 next-env.d.ts
 !.env.example
 !.env.test
+!.env.e2e
 
 # local tooling
 .superpowers/

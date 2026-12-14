@@ -41,6 +41,7 @@ export function ProductForm({ initial }: { initial: ProductFormValues }) {
   const [preview, setPreview] = useState<string | null>(initial.imageId ? `/api/images/${initial.imageId}` : null);
   const [removeImage, setRemoveImage] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [fileError, setFileError] = useState<string | null>(null);
   const f = state.fields ?? {};
 
   return (
@@ -105,10 +106,17 @@ export function ProductForm({ initial }: { initial: ProductFormValues }) {
             onChange={(e) => {
               const file = e.target.files?.[0];
               setRemoveImage(false);
+              if (file && file.size > 5 * 1024 * 1024) {
+                setFileError("This photo is larger than 5 MB. Choose a smaller one or resize it first.");
+                e.target.value = "";
+                setPreview(initial.imageId ? `/api/images/${initial.imageId}` : null);
+                return;
+              }
+              setFileError(null);
               setPreview(file ? URL.createObjectURL(file) : initial.imageId ? `/api/images/${initial.imageId}` : null);
             }}
           />
-          {f.image && <p className="mt-1 text-sm text-alert">{f.image}</p>}
+          {(fileError ?? f.image) && <p className="mt-1 text-sm text-alert">{fileError ?? f.image}</p>}
           {initial.imageId && (
             <label className="mt-2 flex items-center gap-2 text-sm">
               <input
