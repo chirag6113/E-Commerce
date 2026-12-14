@@ -85,7 +85,9 @@ All 200 ml bottles. Prices in INR, stored as integer paise.
   harder. Rejected for now.
 
 ### Tech stack (builder's call, stated to owner)
-- **Next.js (App Router, TypeScript) + PostgreSQL + Prisma — CHOSEN.** One
+- **Next.js (App Router, TypeScript) + PostgreSQL + Drizzle ORM — CHOSEN.**
+  (Drizzle instead of Prisma: Prisma's current `latest` tag is a release
+  candidate; Drizzle is stable, has no engine binary, and suits serverless.) One
   codebase for storefront, API and admin; server components keep price logic
   on the server; large ecosystem; deployable on Vercel or any Node host.
 - Laravel/PHP — runs on cheap shared hosting, but slower to build a polished
@@ -131,8 +133,13 @@ All 200 ml bottles. Prices in INR, stored as integer paise.
   actions: Mark packed → Mark shipped (courier name + tracking ID/URL
   required) → Mark delivered; Cancel (restocks); Mark COD paid; Mark refunded.
   "WhatsApp customer" button with prefilled status message.
-- **Products**: edit name, description, selling price (≤ MRP enforced),
-  MRP, stock, active, image.
+- **Products** (fully admin-managed, owner decision 2026-12-14): add new
+  products, edit name, description, size (ml), selling price (≤ MRP
+  enforced), MRP, stock, sort order, accent colour, active/hidden, upload
+  image. Products with orders are archived (hidden), never hard-deleted, so
+  order history stays intact; products without orders can be deleted.
+  Images are resized to WebP on upload and stored in Postgres (no paid
+  storage service), served with long cache headers.
 - **Pincodes**: list, add, remove serviceable pincodes (seeded with Vadodara
   city pincodes 390001–390025 range, owner to confirm).
 - **Settings**: delivery fee, free-delivery threshold, minimum order value,
@@ -146,9 +153,10 @@ All 200 ml bottles. Prices in INR, stored as integer paise.
   order; restored on cancel and on PENDING_PAYMENT orders that expire after
   30 minutes unpaid.
 
-### 8.4 Data model (Prisma)
+### 8.4 Data model (Drizzle)
 - Product(id, slug, name, description, sizeMl, mrpPaise, pricePaise, stock,
-  active, imageUrl, sortOrder)
+  active, imageId, accentColor, sortOrder)
+- ProductImage(id, mime, data bytea, width, height, createdAt)
 - Order(id, orderNumber, status, paymentMethod, paymentStatus,
   customerName, phone, addressLine1, addressLine2, landmark, pincode,
   subtotalPaise, deliveryFeePaise, totalPaise, razorpayOrderId,
@@ -209,7 +217,7 @@ purchase.
 - Vadodara pincode list: seeded, owner to confirm.
 
 ## 11. Builder's calls (owner may override)
-- Razorpay as gateway; Next.js + Postgres + Prisma stack.
+- Razorpay as gateway; Next.js + Postgres + Drizzle stack.
 - Guest checkout only; tracking by order number + phone.
 - Unpaid online orders expire after 30 minutes and release stock.
 - "WhatsApp customer" link instead of paid notification APIs.
